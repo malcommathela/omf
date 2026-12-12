@@ -4,7 +4,7 @@
 
 OneMealForward is a free, open-source project making action against hunger accessible to anyone, anywhere—regardless of coding experience, financial resources, or language.
 
-[Explore the mission board](https://gsel001.github.io/one-meal-forward/) · [Find your first task](https://github.com/gsel001/one-meal-forward/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Join the community](https://github.com/gsel001/one-meal-forward/discussions)
+[Explore the mission board](https://onemealforward.dev/) · [Find your first task](https://github.com/onemealforward/omf/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Join the community](https://github.com/onemealforward/omf/discussions)
 
 ## What works today
 
@@ -22,7 +22,7 @@ OneMealForward is a free, open-source project making action against hunger acces
 
 You can contribute without writing code. Pick one small task, check its acceptance criteria, and ask for help if needed. Our [first contribution guide](docs/first-contribution.md) walks through a browser-only documentation change. Researchers verify public sources; translators prepare reviewed language files; designers and testers improve access.
 
-Food-relief organizations can [suggest a mission](https://github.com/gsel001/one-meal-forward/issues/new?template=mission.yml). Submitting a request does not publish a listing, establish a partnership, or imply endorsement. A maintainer reviews consent, evidence, safeguarding, and expiration before a listing is accepted.
+Food-relief organizations can [suggest a mission](https://github.com/onemealforward/omf/issues/new?template=mission.yml). Submitting a request does not publish a listing, establish a partnership, or imply endorsement. A maintainer reviews consent, evidence, safeguarding, and expiration before a listing is accepted.
 
 ## Run locally
 
