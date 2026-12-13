@@ -115,5 +115,5 @@ try {
   retry.type = 'button';
   retry.addEventListener('click', () => window.location.reload());
   empty.hidden = false;
-  empty.replaceChildren(retry, document.createTextNode(' or '), link('browse real tasks on GitHub', 'https://github.com/gsel001/one-meal-forward/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22'), document.createTextNode('.'));
+  empty.replaceChildren(retry, document.createTextNode(' or '), link('browse real tasks on GitHub', 'https://github.com/onemealforward/omf/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22'), document.createTextNode('.'));
 }

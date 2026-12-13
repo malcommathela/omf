@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readdir } from 'node:fs/promises';
 
 const home = new URL('https://onemealforward.dev/');
-const repo = 'https://github.com/gsel001/one-meal-forward';
+const repo = 'https://github.com/onemealforward/omf';
 
 test.describe('published files', () => {
   test.use({ javaScriptEnabled: false });

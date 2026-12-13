@@ -28,7 +28,7 @@ test('keyboard skip link, safe search and load error fallback',async({page})=>{
  await expect(page.locator('#filters')).toBeHidden();
  await expect(page.locator('.mission-card')).toHaveCount(0);
  await expect(page.getByRole('link', { name: 'browse real tasks on GitHub' })).toHaveAttribute('href',
-   'https://github.com/gsel001/one-meal-forward/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22');
+   'https://github.com/onemealforward/omf/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22');
  await page.getByRole('button', { name: 'Try again' }).click();
  await expect(page.locator('#result-count')).toHaveText('24 open · 0 pending · 6 shown');
  await expect(page.locator('#empty')).toBeHidden();
