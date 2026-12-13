@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { effectiveStatus } from '../site/filters.js';
-const issueUrlPattern = /^https:\/\/github\.com\/gsel001\/one-meal-forward\/issues\/([1-9]\d*)$/;
-const apiBase = 'https://api.github.com/repos/gsel001/one-meal-forward/issues/';
+const issueUrlPattern = /^https:\/\/github\.com\/onemealforward\/omf\/issues\/([1-9]\d*)$/;
+const apiBase = 'https://api.github.com/repos/onemealforward/omf/issues/';
 export function actionableProjectIssues(missions, now = new Date()) {
   return missions.filter(m => m.kind === 'project' && effectiveStatus(m, now) === 'verified');
 }
