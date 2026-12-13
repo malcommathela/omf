@@ -4,7 +4,7 @@
 
 One Meal Forward supports SDG 2, Zero Hunger, by building a public mission board where volunteers can find project tasks and food relief organizations can propose work for review. This repository holds the website, task data and evidence behind published listings. You can contribute by testing a page, improving instructions or checking a public source.
 
-[Explore the mission board](https://onemealforward.dev/) · [Find your first task](https://github.com/gsel001/one-meal-forward/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Read the contribution guide](CONTRIBUTING.md) · [Join the community](https://github.com/gsel001/one-meal-forward/discussions)
+[Explore the mission board](https://onemealforward.dev/) · [Find your first task](https://github.com/onemealforward/omf/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Read the contribution guide](CONTRIBUTING.md) · [Join the community](https://github.com/onemealforward/omf/discussions)
 
 ## What works today
 
@@ -22,7 +22,7 @@ One Meal Forward supports SDG 2, Zero Hunger, by building a public mission board
 
 You can contribute without writing code. Pick one small task, check its acceptance criteria, and ask for help if needed. Our [first contribution guide](docs/first-contribution.md) walks through a browser-only documentation change. Researchers verify public sources; translators prepare reviewed language files; designers and testers improve access.
 
-Food-relief organizations can [suggest a mission](https://github.com/gsel001/one-meal-forward/issues/new?template=mission.yml). Submitting a request does not publish a listing, establish a partnership, or imply endorsement. A maintainer reviews consent, evidence, safeguarding, and expiration before a listing is accepted.
+Food-relief organizations can [suggest a mission](https://github.com/onemealforward/omf/issues/new?template=mission.yml). Submitting a request does not publish a listing, establish a partnership, or imply endorsement. A maintainer reviews consent, evidence, safeguarding, and expiration before a listing is accepted.
 
 ## Run locally
 
