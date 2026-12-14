@@ -84,6 +84,37 @@ test('keyboard reaches the contribution guidance from How it works', async ({ pa
   await expect(page).toHaveURL(href);
 });
 
+test('Show more missions is keyboard-operable and moves focus to the first new mission', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mission-card')).toHaveCount(6);
+  const more = page.getByRole('button', { name: 'Show more missions' });
+  await tabUntil(page, more);
+  await expectVisibleFocus(more);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.mission-card')).toHaveCount(12);
+  const firstNew = page.getByRole('link', { name: 'View task on GitHub: Review mobile usability on a real Android device' });
+  await expectVisibleFocus(firstNew);
+});
+
+test('tabbing through the page has no focus traps or positive tabindex', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mission-card')).toHaveCount(6);
+  expect(await page.evaluate(() => [...document.querySelectorAll('[tabindex]')].filter(element => element.tabIndex > 0).length)).toBe(0);
+  let previous = '';
+  for (let attempt = 0; attempt < 80; attempt++) {
+    await page.keyboard.press('Tab');
+    const current = await page.evaluate(() => {
+      const element = document.activeElement;
+      return element === document.body ? 'BODY' : [element.tagName, element.id, element.getAttribute('aria-label'), (element.textContent || '').trim().slice(0, 40), element.getAttribute('href')].join('|');
+    });
+    expect(current).not.toBe('BODY');
+    expect(current).not.toBe(previous);
+    previous = current;
+    if (current.startsWith('SELECT|locale|')) break;
+  }
+  await expectVisibleFocus(page.getByLabel('Interface language'));
+});
+
 const searchDate = '2026-12-05';
 const searchExpires = '2026-12-31';
 
