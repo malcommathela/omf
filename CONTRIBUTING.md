@@ -8,7 +8,7 @@ Write clearer instructions, translate, verify public resources, test with assist
 
 ## Pull requests
 
-Fork the repository, make a focused change, describe its purpose, and link its issue. Include sources and check dates for factual claims. Run `npm test` and `npm run build` for code or data changes, and browser tests for interface changes. Screenshots may help design review; do not include identifiable people or private information. Maintainer review is required. Do not add a partner, donation destination, or impact claim without verification.
+Fork the repository, make a focused change, describe its purpose, and link its issue. For dependency or workflow changes, follow the checklist in [docs/dependency-review.md](docs/dependency-review.md) and report vulnerabilities privately as described below, never in a public pull request. Include sources and check dates for factual claims. Run `npm test` and `npm run build` for code or data changes, and browser tests for interface changes. Screenshots may help design review; do not include identifiable people or private information. Maintainer review is required. Do not add a partner, donation destination, or impact claim without verification.
 
 ## Translations
 

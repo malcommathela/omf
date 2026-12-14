@@ -28,7 +28,7 @@ Quarterly, recheck funding links, moderation capacity, accessibility feedback, a
 
 Run `npm ci --ignore-scripts`, `npm audit --audit-level=high`, `npm test`, `npm run build`, and `npm run test:browser` after installing Chromium with Playwright. CI performs those checks using Node 22. Functional and axe tests run in Chromium at desktop and mobile dimensions; this is not testing on physical iOS/Android devices or every browser. A human should perform screen-reader, zoom, translation, and safeguarding reviews before expanding the service.
 
-The dependency-review workflow reviews new dependency vulnerabilities and allowed licenses on PRs. Mozilla Public License 2.0 is accepted for the development-only axe-core package; do not relicense upstream code. No upstream library is shipped in the website. License allowances are not a legal opinion.
+The dependency-review workflow reviews new dependency vulnerabilities and allowed licenses on PRs. Mozilla Public License 2.0 is accepted for the development-only axe-core package; do not relicense upstream code. No upstream library is shipped in the website. License allowances are not a legal opinion. The dated inventory, audit results, Actions pin verification, and update checklist live in [the dependency review](dependency-review.md); refresh that document when the dependency tree changes materially.
 
 ## First partner checklist
 
