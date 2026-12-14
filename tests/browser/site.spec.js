@@ -19,6 +19,71 @@ test('keyboard skip link, safe search and load error fallback',async({page})=>{
 });
 test('JavaScript-free fallback',async({browser})=>{const context=await browser.newContext({javaScriptEnabled:false});const page=await context.newPage();await page.goto('http://127.0.0.1:4173');await expect(page.getByRole('link',{name:'browse all beginner tasks on GitHub'})).toBeVisible();await context.close();});
 
+async function tabUntil(page, locator) {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    if (await locator.evaluate(element => element === document.activeElement).catch(() => false)) return;
+    await page.keyboard.press('Tab');
+  }
+  await expect(locator).toBeFocused();
+}
+
+async function expectVisibleFocus(locator) {
+  await expect(locator).toBeFocused();
+  await expect(locator).toBeVisible();
+  const outline = await locator.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { width: style.outlineWidth, style: style.outlineStyle, color: style.outlineColor, offset: style.outlineOffset };
+  });
+  expect(outline).toEqual({ width: '3px', style: 'solid', color: 'rgb(163, 77, 36)', offset: '4px' });
+}
+
+test('keyboard-only journey from skip link through filters to a mission task', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mission-card')).toHaveCount(6);
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await tabUntil(page, skip);
+  await expectVisibleFocus(skip);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+  const hero = page.getByRole('link', { name: 'Find your first mission' });
+  await tabUntil(page, hero);
+  await expectVisibleFocus(hero);
+  const skill = page.getByLabel('Your skill');
+  await tabUntil(page, skill);
+  await expectVisibleFocus(skill);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(skill).toHaveValue('Translation');
+  await expect(page.locator('.mission-card')).toHaveCount(4);
+  await expect(page.locator('#result-count')).toContainText('4 missions match · showing 4');
+  await expect(skill).toBeFocused();
+  const task = page.getByRole('link', { name: 'View task on GitHub: Translate the interface into Spanish' });
+  await tabUntil(page, task);
+  await expectVisibleFocus(task);
+  const href = await task.getAttribute('href');
+  await page.route('**/one-meal-forward/issues/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Task</title>Mission task' }));
+  await Promise.all([page.waitForURL(href), page.keyboard.press('Enter')]);
+  await expect(page).toHaveURL(href);
+});
+
+test('keyboard reaches the contribution guidance from How it works', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mission-card')).toHaveCount(6);
+  const how = page.getByRole('link', { name: 'How it works', exact: true });
+  await tabUntil(page, how);
+  await expectVisibleFocus(how);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#how$/);
+  const guide = page.getByRole('link', { name: 'Your first contribution in 10 minutes' });
+  await tabUntil(page, guide);
+  await expectVisibleFocus(guide);
+  const href = await guide.getAttribute('href');
+  expect(href).toContain('docs/first-contribution.md');
+  await page.route('**/docs/first-contribution.md', route => route.fulfill({ contentType: 'text/html', body: '<title>Guide</title>Contribution guide' }));
+  await Promise.all([page.waitForURL(href), page.keyboard.press('Enter')]);
+  await expect(page).toHaveURL(href);
+});
+
 const searchDate = '2026-12-05';
 const searchExpires = '2026-12-31';
 
