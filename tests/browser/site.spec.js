@@ -297,3 +297,47 @@ test.describe('Turkish browser locale', () => {
     }
   });
 });
+
+function keyboardMissions() {
+  return [
+    searchFixture('Keyboard stays visible mission', 0),
+    searchFixture('Keyboard expires first mission', 1, { verifiedAt: '2026-12-01', expiresAt: searchDate }),
+    searchFixture('Keyboard also stays mission', 2),
+  ];
+}
+
+async function selectVerifiedByKeyboard(page, verification) {
+  await tabUntil(page, verification);
+  await page.keyboard.press('ArrowDown');
+  await expect(verification).toHaveValue('verified');
+}
+
+test('filtering keeps focus on the same mission when a re-render leaves it visible', async ({ page }) => {
+  const { cards, headings, verification } = await openSearch(page, keyboardMissions());
+  await selectVerifiedByKeyboard(page, verification);
+  await expect(cards).toHaveCount(3);
+  const staying = page.getByRole('link', { name: 'View task on GitHub: Keyboard stays visible mission' });
+  await tabUntil(page, staying);
+  await expectVisibleFocus(staying);
+  await page.clock.runFor(12 * 60 * 60 * 1000 + 1000);
+  await expect(headings).toHaveText(['Keyboard stays visible mission', 'Keyboard also stays mission']);
+  await expect(page.locator('#result-count')).toContainText('2 missions match · showing 2');
+  await expectVisibleFocus(staying);
+});
+
+test('focus moves to the result count when filtering removes the focused mission', async ({ page }) => {
+  const { cards, headings, verification } = await openSearch(page, keyboardMissions());
+  await selectVerifiedByKeyboard(page, verification);
+  await expect(cards).toHaveCount(3);
+  const expiring = page.getByRole('link', { name: 'View task on GitHub: Keyboard expires first mission' });
+  await tabUntil(page, expiring);
+  await expectVisibleFocus(expiring);
+  await page.clock.runFor(12 * 60 * 60 * 1000 + 1000);
+  await expect(headings).toHaveText(['Keyboard stays visible mission', 'Keyboard also stays mission']);
+  await expect(page.locator('#result-count')).toContainText('2 missions match · showing 2');
+  await expect(page.locator('#result-count')).toHaveAttribute('tabindex', '-1');
+  await expect(page.locator('#result-count')).toBeFocused();
+  const staying = page.getByRole('link', { name: 'View task on GitHub: Keyboard stays visible mission' });
+  await page.keyboard.press('Tab');
+  await expect(staying).toBeFocused();
+});
