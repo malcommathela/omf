@@ -45,14 +45,15 @@ test('keyboard-only journey from skip link through filters to a mission task', a
   await expectVisibleFocus(skip);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#main$/);
-  const hero = page.getByRole('link', { name: 'Find your first mission' });
-  await tabUntil(page, hero);
-  await expectVisibleFocus(hero);
+  const nonCoderPath = page.getByRole('link', { name: 'I don’t code', exact: true });
+  await tabUntil(page, nonCoderPath);
+  await expectVisibleFocus(nonCoderPath);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#non-coders$/);
   const skill = page.getByLabel('Your skill');
   await tabUntil(page, skill);
   await expectVisibleFocus(skill);
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('t');
   await expect(skill).toHaveValue('Translation');
   await expect(page.locator('.mission-card')).toHaveCount(4);
   await expect(page.locator('#result-count')).toContainText('4 missions match · showing 4');
@@ -67,15 +68,15 @@ test('keyboard-only journey from skip link through filters to a mission task', a
   await expect(page).toHaveURL(taskUrl);
 });
 
-test('keyboard reaches the contribution guidance from How it works', async ({ page }) => {
+test('keyboard reaches the contribution guidance from How to contribute', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.mission-card')).toHaveCount(6);
-  const how = page.getByRole('link', { name: 'How it works', exact: true });
-  await tabUntil(page, how);
-  await expectVisibleFocus(how);
+  const contribute = page.getByRole('link', { name: 'How to contribute', exact: true });
+  await tabUntil(page, contribute);
+  await expectVisibleFocus(contribute);
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#how$/);
-  const guide = page.getByRole('link', { name: 'Your first contribution in 10 minutes' });
+  await expect(page).toHaveURL(/#contribute$/);
+  const guide = page.getByRole('link', { name: 'Read the browser-only guide' });
   await tabUntil(page, guide);
   await expectVisibleFocus(guide);
   const guideUrl = 'https://github.com/onemealforward/omf/blob/main/docs/first-contribution.md';
@@ -111,9 +112,9 @@ test('tabbing through the page has no focus traps or positive tabindex', async (
     expect(current).not.toBe('BODY');
     expect(current).not.toBe(previous);
     previous = current;
-    if (current.startsWith('SELECT|locale|')) break;
+    if (current.includes('https://github.com/onemealforward/omf/blob/main/docs/funding-and-support.md')) break;
   }
-  await expectVisibleFocus(page.getByLabel('Interface language'));
+  await expectVisibleFocus(page.getByRole('link', { name: 'Funding research', exact: true }));
 });
 
 const searchDate = '2026-12-05';
@@ -309,7 +310,7 @@ function keyboardMissions() {
 
 async function selectVerifiedByKeyboard(page, verification) {
   await tabUntil(page, verification);
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('v');
   await expect(verification).toHaveValue('verified');
 }
 
@@ -341,4 +342,42 @@ test('focus moves to the result count when filtering removes the focused mission
   const staying = page.getByRole('link', { name: 'View task on GitHub: Keyboard stays visible mission' });
   await page.keyboard.press('Tab');
   await expect(staying).toBeFocused();
+});
+
+test('a first-time non-coder can find a task and understand comment submission',async({page},testInfo)=>{
+ await page.goto('/');
+ await expect(page.getByText('No coding experience required to contribute.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('link',{name:'I don’t code',exact:true})).toBeInViewport();
+ await page.getByRole('link',{name:'I don’t code',exact:true}).click();
+ const path=page.locator('#non-coders');
+ await expect(path).toContainText('A free GitHub account is required to submit work.');
+ await expect(path).toContainText('No terminal, installation, fork or pull request is required');
+ await path.getByText('What to put in your comment').click();
+ await expect(path.locator('pre')).toContainText('Public source URL and date checked:');
+ await expect(path).toContainText('Do not include private contacts');
+ await expect(path.getByRole('link',{name:'public information research'})).toHaveAttribute('href','https://github.com/onemealforward/omf/issues/6');
+ await page.getByLabel('Your skill').selectOption('Research');
+ await expect(page.locator('.mission-card')).toHaveCount(4);
+ await expect(page.locator('.mission-card').first().getByRole('link',{name:/View task on GitHub/})).toHaveAttribute('href','https://github.com/onemealforward/omf/issues/6');
+ await page.getByRole('button',{name:'Clear filters'}).click();
+ await page.goto('/');await page.screenshot({path:testInfo.outputPath('participation.png')});
+});
+
+test('developer can locate source, checks and the independent-review gate',async({page})=>{
+ await page.goto('/');const path=page.locator('#developers');
+ await expect(path.getByRole('link',{name:'Website code: site/'})).toHaveAttribute('href','https://github.com/onemealforward/omf/tree/main/site');
+ await expect(path.getByRole('link',{name:'Tests: tests/'})).toHaveAttribute('href','https://github.com/onemealforward/omf/tree/main/tests');
+ await expect(path.getByRole('link',{name:'CI results'})).toHaveAttribute('href','https://github.com/onemealforward/omf/actions');
+ await expect(path.getByRole('link',{name:'Read the contributor guide'})).toHaveAttribute('href','https://github.com/onemealforward/omf/blob/main/CONTRIBUTING.md');
+ await expect(path).toContainText('Founder-authored PRs need another authorized reviewer.');
+ await expect(path).toContainText(/staff acceptance and actual use are separate/i);
+});
+
+test('320px reflow keeps contribution instructions and filters usable',async({page})=>{
+ await page.setViewportSize({width:320,height:800});await page.goto('/');
+ await expect(page.locator('.mission-card')).toHaveCount(6);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await page.getByLabel('Your skill').selectOption('Writing');
+ await expect(page.locator('.mission-card')).toHaveCount(5);
+ await page.getByRole('button',{name:'Clear filters'}).click();await expect(page.locator('.mission-card')).toHaveCount(6);
 });
