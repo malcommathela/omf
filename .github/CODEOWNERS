@@ -1,2 +1,3 @@
 # Maintainership review; add code owners only with their consent.
 * @gsel001 @Elizabethjulie
+*.md @gsel001 @Elizabethjulie @malcommathela
