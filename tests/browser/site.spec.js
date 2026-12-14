@@ -60,10 +60,11 @@ test('keyboard-only journey from skip link through filters to a mission task', a
   const task = page.getByRole('link', { name: 'View task on GitHub: Translate the interface into Spanish' });
   await tabUntil(page, task);
   await expectVisibleFocus(task);
-  const href = await task.getAttribute('href');
-  await page.route('**/one-meal-forward/issues/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Task</title>Mission task' }));
-  await Promise.all([page.waitForURL(href), page.keyboard.press('Enter')]);
-  await expect(page).toHaveURL(href);
+  const taskUrl = 'https://github.com/onemealforward/omf/issues/2';
+  await expect(task).toHaveAttribute('href', taskUrl);
+  await page.route(taskUrl, route => route.fulfill({ contentType: 'text/html', body: '<title>Task</title>Mission task' }));
+  await Promise.all([page.waitForURL(taskUrl), page.keyboard.press('Enter')]);
+  await expect(page).toHaveURL(taskUrl);
 });
 
 test('keyboard reaches the contribution guidance from How it works', async ({ page }) => {
@@ -77,11 +78,11 @@ test('keyboard reaches the contribution guidance from How it works', async ({ pa
   const guide = page.getByRole('link', { name: 'Your first contribution in 10 minutes' });
   await tabUntil(page, guide);
   await expectVisibleFocus(guide);
-  const href = await guide.getAttribute('href');
-  expect(href).toContain('docs/first-contribution.md');
-  await page.route('**/docs/first-contribution.md', route => route.fulfill({ contentType: 'text/html', body: '<title>Guide</title>Contribution guide' }));
-  await Promise.all([page.waitForURL(href), page.keyboard.press('Enter')]);
-  await expect(page).toHaveURL(href);
+  const guideUrl = 'https://github.com/onemealforward/omf/blob/main/docs/first-contribution.md';
+  await expect(guide).toHaveAttribute('href', guideUrl);
+  await page.route(guideUrl, route => route.fulfill({ contentType: 'text/html', body: '<title>Guide</title>Contribution guide' }));
+  await Promise.all([page.waitForURL(guideUrl), page.keyboard.press('Enter')]);
+  await expect(page).toHaveURL(guideUrl);
 });
 
 test('Show more missions is keyboard-operable and moves focus to the first new mission', async ({ page }) => {
