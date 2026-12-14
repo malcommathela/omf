@@ -108,14 +108,14 @@ Not independently verifiable without repository-admin access (the API returned 4
 Gaps and stale claims found:
 
 - The branch ruleset requires only the `test` status check. The `dependency-review` job runs on PRs but is not a required check, so a PR could merge with a red dependency-review result if reviewers approve anyway. Smallest fix (admin action, no new workflow): add the `dependency-review` job context to the ruleset's required status checks.
-- `SECURITY.md` links private vulnerability reporting at the pre-transfer path `gsel001/one-meal-forward` and `docs/operations.md` gives the old Pages URL `gsel001.github.io/one-meal-forward`. The repository now lives at `onemealforward/omf`; open PR #64 ("Point project links at the transferred repository") already addresses these links, so this review does not duplicate that change.
+- `SECURITY.md` links private vulnerability reporting at the pre-transfer path `gsel001/one-meal-forward`. The repository now lives at `onemealforward/omf`; open PR #64 ("Point project links at the transferred repository") addresses that link, so this review does not duplicate that change. Separately, `docs/operations.md` still gives the old Pages URL `gsel001.github.io/one-meal-forward`; PR #64 does not update `docs/operations.md`, so that URL remains a separate follow-up and is intentionally not fixed here.
 - `npm audit` in CI fails only at `high` and above. A future moderate advisory in a test-only package would not block CI; reviewers should still check the full audit output on dependency PRs.
 
 ## 8. Repeatable dependency-update review checklist
 
 For every Dependabot or manual dependency PR, a reviewer can reproduce this review in minutes:
 
-1. Read the diff. Confirm only `package.json` ranges and `package-lock.json` changed, and note every added, removed, or version-bumped package, including transitive ones (`npm diff` on the lockfile, or `npm ls --all` before/after).
+1. Read the diff. Confirm only `package.json` ranges and `package-lock.json` changed, and note every added, removed, or version-bumped package, including transitive ones (`git diff -- package.json package-lock.json`, or `npm ls --all` before/after).
 2. `npm ci --ignore-scripts` — must succeed cleanly, proving the lockfile installs as pinned.
 3. `npm audit` and `npm audit --audit-level=high` — must report 0, or any finding must be triaged by severity and reachability before merge (section 9). Do not suppress a finding to get a green check.
 4. Licenses: `npm ls --all` the tree, then check each package: `npm view <name>@<version> license` and the `LICENSE` file in `node_modules/<name>`. Confirm each license is on the allowlist in `dependency-review.yml` (Apache-2.0, MIT, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, CC0-1.0, Python-2.0, MPL-2.0) or get maintainer agreement first. Watch for new bundled-code notices (`LICENSE-3RD-PARTY.txt`, `ThirdPartyNotices.txt`) on Playwright/axe upgrades.
