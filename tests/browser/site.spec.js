@@ -30,6 +30,7 @@ async function tabUntil(page, locator) {
 async function expectVisibleFocus(locator) {
   await expect(locator).toBeFocused();
   await expect(locator).toBeVisible();
+  await expect(locator).toBeInViewport();
   const outline = await locator.evaluate(element => {
     const style = getComputedStyle(element);
     return { width: style.outlineWidth, style: style.outlineStyle, color: style.outlineColor, offset: style.outlineOffset };
@@ -55,8 +56,13 @@ test('keyboard-only journey from skip link through filters to a mission task', a
   await expectVisibleFocus(skill);
   await page.keyboard.press('t');
   await expect(skill).toHaveValue('Translation');
-  await expect(page.locator('.mission-card')).toHaveCount(4);
-  await expect(page.locator('#result-count')).toContainText('4 missions match · showing 4');
+  const response = await page.request.get('/data/missions.json');
+  expect(response.ok()).toBe(true);
+  const tasks = await response.json();
+  const total = tasks.filter(task => task.skill === 'Translation').length;
+  const shown = Math.min(total, 6);
+  await expect(page.locator('.mission-card')).toHaveCount(shown);
+  await expect(page.locator('#result-count')).toHaveText(`${total} missions match · showing ${shown}`);
   await expect(skill).toBeFocused();
   const task = page.getByRole('link', { name: 'View task on GitHub: Translate the interface into Spanish' });
   await tabUntil(page, task);
@@ -310,7 +316,7 @@ function keyboardMissions() {
 
 async function selectVerifiedByKeyboard(page, verification) {
   await tabUntil(page, verification);
-  await page.keyboard.press('v');
+  await page.keyboard.press('r');
   await expect(verification).toHaveValue('verified');
 }
 
