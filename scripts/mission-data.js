@@ -2,7 +2,7 @@ import { safeUrl } from '../site/filters.js';
 import { validReviewWindow } from '../site/review-window.js';
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PROJECT_ISSUE_PATTERN = /^https:\/\/github\.com\/gsel001\/one-meal-forward\/issues\/([1-9]\d*)$/;
+const PROJECT_ISSUE_PATTERN = /^https:\/\/github\.com\/onemealforward\/omf\/issues\/([1-9]\d*)$/;
 
 export { validUtcDate } from '../site/review-window.js';
 

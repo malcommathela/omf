@@ -85,5 +85,5 @@ try {
   document.querySelector('#impact-note').textContent = `${impact.note} Ledger as of ${impact.asOf}.`;
 } catch {
   count.textContent = 'Mission data could not be loaded.';
-  empty.hidden = false; empty.replaceChildren(document.createTextNode('Please try again, or '), link('browse real tasks on GitHub', 'https://github.com/gsel001/one-meal-forward/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22'), document.createTextNode('.'));
+  empty.hidden = false; empty.replaceChildren(document.createTextNode('Please try again, or '), link('browse real tasks on GitHub', 'https://github.com/onemealforward/omf/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22'), document.createTextNode('.'));
 }

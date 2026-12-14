@@ -12,8 +12,8 @@ const entry = {
   organization: 'OneMealForward', kind: 'project', location: 'Worldwide',
   skill: 'Writing', mode: 'Online', effort: '30–60 min', languages: ['English'],
   status: 'verified', verifiedAt: '2026-11-18', expiresAt: '2027-02-16',
-  url: 'https://github.com/gsel001/one-meal-forward/issues/1',
-  evidence: 'https://github.com/gsel001/one-meal-forward/issues/1', example: false
+  url: 'https://github.com/onemealforward/omf/issues/1',
+  evidence: 'https://github.com/onemealforward/omf/issues/1', example: false
 };
 
 function failWith(change, pattern) {
@@ -43,12 +43,27 @@ test('verification windows cannot exceed 90 days or run backwards', () => {
 test('reject duplicate IDs, misleading project links, invalid status and examples', () => {
   assert.throws(() => validateMissionData([entry, entry], now), /duplicate mission id/);
   failWith({ id: 'project-2' }, /canonical issue/);
-  failWith({ evidence: 'https://github.com/gsel001/one-meal-forward/issues/2' }, /canonical issue/);
+  failWith({ evidence: 'https://github.com/onemealforward/omf/issues/2' }, /canonical issue/);
   failWith({ url: 'https://evil.example/issues/1' }, /canonical issue/);
-  failWith({ url: 'https://github.com/gsel001/one-meal-forward/issues/../issues/1' }, /canonical issue/);
+  failWith({ url: 'https://github.com/onemealforward/omf/issues/../issues/1' }, /canonical issue/);
   failWith({ status: 'approved' }, /invalid status/);
   failWith({ example: true }, /examples/);
   failWith({ id: 'not a slug' }, /lowercase slug/);
+});
+
+test('project records require the canonical issue in the transferred repository', () => {
+  assert.equal(validateMissionData([entry], now), true);
+  for (const url of [
+    'https://github.com/gsel001/one-meal-forward/issues/1', // redirected, but not canonical
+    'https://github.com/onemealforward/another-repo/issues/1',
+    'https://github.com/another-owner/omf/issues/1',
+    'https://github.com/onemealforward/omf/issues/01',
+    'https://github.com/onemealforward/omf/pull/1',
+    'https://github.com/onemealforward/omf/issues/1?tab=activity',
+    'https://github.com/onemealforward/omf/issues/1#comment'
+  ]) {
+    failWith({ url, evidence: url }, /canonical issue/);
+  }
 });
 
 test('partner missions require review, consent, and HTTPS links', () => {
@@ -101,7 +116,7 @@ test('duplicate language errors identify both list positions without echoing lab
 });
 
 test('language uniqueness is scoped to each mission', () => {
-  const secondUrl = 'https://github.com/gsel001/one-meal-forward/issues/2';
+  const secondUrl = 'https://github.com/onemealforward/omf/issues/2';
   const missions = [
     { ...entry, languages: ['Español', 'Français', 'American Sign Language', 'Brazilian Portuguese'] },
     {
