@@ -35,3 +35,13 @@ test('the published build does not point to the former repository', async t => {
   }
   assert.deepEqual(stale.sort(), [], 'built files contain former repository links');
 });
+
+test('launch tasks link contributors to the organization guide', async () => {
+  const tasks = JSON.parse(await readFile('scripts/launch-issues.json', 'utf8'));
+  const guide = 'https://github.com/onemealforward/omf/blob/main/docs/first-contribution.md';
+  assert.ok(tasks.length);
+  for (const task of tasks) {
+    assert.ok(task.body.includes(guide), task.title);
+    assert.doesNotMatch(task.body, formerRepository);
+  }
+});
