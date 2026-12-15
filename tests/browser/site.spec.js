@@ -108,19 +108,24 @@ test('tabbing through the page has no focus traps or positive tabindex', async (
   await page.goto('/');
   await expect(page.locator('.mission-card')).toHaveCount(6);
   expect(await page.evaluate(() => [...document.querySelectorAll('[tabindex]')].filter(element => element.tabIndex > 0).length)).toBe(0);
-  let previous = '';
-  for (let attempt = 0; attempt < 80; attempt++) {
+  const funding = page.getByRole('link', { name: 'Funding research', exact: true });
+  await expect(funding).toBeVisible();
+  await expect(funding).toHaveAttribute('href', 'https://github.com/onemealforward/omf/blob/main/docs/funding-and-support.md');
+
+  // Every visible control on this page should be reached once in DOM order.
+  const controls = page.locator('a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, summary, [tabindex="0"]')
+    .filter({ visible: true });
+  for (const control of await controls.all()) {
     await page.keyboard.press('Tab');
-    const current = await page.evaluate(() => {
-      const element = document.activeElement;
-      return element === document.body ? 'BODY' : [element.tagName, element.id, element.getAttribute('aria-label'), (element.textContent || '').trim().slice(0, 40), element.getAttribute('href')].join('|');
-    });
-    expect(current).not.toBe('BODY');
-    expect(current).not.toBe(previous);
-    previous = current;
-    if (current.includes('https://github.com/onemealforward/omf/blob/main/docs/funding-and-support.md')) break;
+    await expectVisibleFocus(control);
   }
-  await expectVisibleFocus(page.getByRole('link', { name: 'Funding research', exact: true }));
+
+  // Tab may visit browser chrome before returning to the first link.
+  await page.keyboard.press('Tab');
+  if (!await page.evaluate(() => document.hasFocus())) {
+    await page.keyboard.press('Tab');
+  }
+  await expectVisibleFocus(page.getByRole('link', { name: 'Skip to content' }));
 });
 
 const searchDate = '2026-12-05';
@@ -340,11 +345,14 @@ test('focus moves to the result count when filtering removes the focused mission
   const expiring = page.getByRole('link', { name: 'View task on GitHub: Keyboard expires first mission' });
   await tabUntil(page, expiring);
   await expectVisibleFocus(expiring);
+  const results = page.locator('#result-count');
+  await expect(results).toHaveRole('status');
+  await expect(results).toHaveAttribute('aria-live', 'polite');
   await page.clock.runFor(12 * 60 * 60 * 1000 + 1000);
   await expect(headings).toHaveText(['Keyboard stays visible mission', 'Keyboard also stays mission']);
-  await expect(page.locator('#result-count')).toContainText('2 missions match · showing 2');
-  await expect(page.locator('#result-count')).toHaveAttribute('tabindex', '-1');
-  await expect(page.locator('#result-count')).toBeFocused();
+  await expect(results).toHaveText('2 missions match · showing 2');
+  await expect(results).toHaveAttribute('tabindex', '-1');
+  await expect(results).toBeFocused();
   const staying = page.getByRole('link', { name: 'View task on GitHub: Keyboard stays visible mission' });
   await page.keyboard.press('Tab');
   await expect(staying).toBeFocused();
