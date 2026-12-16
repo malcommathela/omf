@@ -19,6 +19,115 @@ test('keyboard skip link, safe search and load error fallback',async({page})=>{
 });
 test('JavaScript-free fallback',async({browser})=>{const context=await browser.newContext({javaScriptEnabled:false});const page=await context.newPage();await page.goto('http://127.0.0.1:4173');await expect(page.getByRole('link',{name:'browse all beginner tasks on GitHub'})).toBeVisible();await context.close();});
 
+async function tabUntil(page, locator) {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    if (await locator.evaluate(element => element === document.activeElement).catch(() => false)) return;
+    await page.keyboard.press('Tab');
+  }
+  await expect(locator).toBeFocused();
+}
+
+async function expectVisibleFocus(locator) {
+  await expect(locator).toBeFocused();
+  await expect(locator).toBeVisible();
+  await expect(locator).toBeInViewport();
+  const outline = await locator.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { width: style.outlineWidth, style: style.outlineStyle, color: style.outlineColor, offset: style.outlineOffset };
+  });
+  expect(outline).toEqual({ width: '3px', style: 'solid', color: 'rgb(163, 77, 36)', offset: '4px' });
+}
+
+test('keyboard-only journey from skip link through filters to a mission task', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mission-card')).toHaveCount(6);
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await tabUntil(page, skip);
+  await expectVisibleFocus(skip);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+  const nonCoderPath = page.getByRole('link', { name: 'I don’t code', exact: true });
+  await tabUntil(page, nonCoderPath);
+  await expectVisibleFocus(nonCoderPath);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#non-coders$/);
+  const skill = page.getByLabel('Your skill');
+  await tabUntil(page, skill);
+  await expectVisibleFocus(skill);
+  await page.keyboard.press('t');
+  await expect(skill).toHaveValue('Translation');
+  const response = await page.request.get('/data/missions.json');
+  expect(response.ok()).toBe(true);
+  const tasks = await response.json();
+  const total = tasks.filter(task => task.skill === 'Translation').length;
+  const shown = Math.min(total, 6);
+  await expect(page.locator('.mission-card')).toHaveCount(shown);
+  await expect(page.locator('#result-count')).toHaveText(`${total} missions match · showing ${shown}`);
+  await expect(skill).toBeFocused();
+  const task = page.getByRole('link', { name: 'View task on GitHub: Translate the interface into Spanish' });
+  await tabUntil(page, task);
+  await expectVisibleFocus(task);
+  const taskUrl = 'https://github.com/onemealforward/omf/issues/2';
+  await expect(task).toHaveAttribute('href', taskUrl);
+  await page.route(taskUrl, route => route.fulfill({ contentType: 'text/html', body: '<title>Task</title>Mission task' }));
+  await Promise.all([page.waitForURL(taskUrl), page.keyboard.press('Enter')]);
+  await expect(page).toHaveURL(taskUrl);
+});
+
+test('keyboard reaches the contribution guidance from How to contribute', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mission-card')).toHaveCount(6);
+  const contribute = page.getByRole('link', { name: 'How to contribute', exact: true });
+  await tabUntil(page, contribute);
+  await expectVisibleFocus(contribute);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#contribute$/);
+  const guide = page.getByRole('link', { name: 'Read the browser-only guide' });
+  await tabUntil(page, guide);
+  await expectVisibleFocus(guide);
+  const guideUrl = 'https://github.com/onemealforward/omf/blob/main/docs/first-contribution.md';
+  await expect(guide).toHaveAttribute('href', guideUrl);
+  await page.route(guideUrl, route => route.fulfill({ contentType: 'text/html', body: '<title>Guide</title>Contribution guide' }));
+  await Promise.all([page.waitForURL(guideUrl), page.keyboard.press('Enter')]);
+  await expect(page).toHaveURL(guideUrl);
+});
+
+test('Show more missions is keyboard-operable and moves focus to the first new mission', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mission-card')).toHaveCount(6);
+  const more = page.getByRole('button', { name: 'Show more missions' });
+  await tabUntil(page, more);
+  await expectVisibleFocus(more);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.mission-card')).toHaveCount(12);
+  const firstNew = page.getByRole('link', { name: 'View task on GitHub: Review mobile usability on a real Android device' });
+  await expectVisibleFocus(firstNew);
+});
+
+test('tabbing through the page has no focus traps or positive tabindex', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mission-card')).toHaveCount(6);
+  expect(await page.evaluate(() => [...document.querySelectorAll('[tabindex]')].filter(element => element.tabIndex > 0).length)).toBe(0);
+  const funding = page.getByRole('link', { name: 'Funding research', exact: true });
+  await expect(funding).toBeVisible();
+  await expect(funding).toHaveAttribute('href', 'https://github.com/onemealforward/omf/blob/main/docs/funding-and-support.md');
+
+  // Every visible control on this page should be reached once in DOM order.
+  const controls = page.locator('a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, summary, [tabindex="0"]')
+    .filter({ visible: true });
+  for (const control of await controls.all()) {
+    await page.keyboard.press('Tab');
+    await expectVisibleFocus(control);
+  }
+
+  // Tab may visit browser chrome before returning to the first link.
+  await page.keyboard.press('Tab');
+  if (!await page.evaluate(() => document.hasFocus())) {
+    await page.keyboard.press('Tab');
+  }
+  await expectVisibleFocus(page.getByRole('link', { name: 'Skip to content' }));
+});
+
 const searchDate = '2026-12-05';
 const searchExpires = '2026-12-31';
 
@@ -201,6 +310,54 @@ test.describe('Turkish browser locale', () => {
     }
   });
 });
+
+function keyboardMissions() {
+  return [
+    searchFixture('Keyboard stays visible mission', 0),
+    searchFixture('Keyboard expires first mission', 1, { verifiedAt: '2026-12-01', expiresAt: searchDate }),
+    searchFixture('Keyboard also stays mission', 2),
+  ];
+}
+
+async function selectVerifiedByKeyboard(page, verification) {
+  await tabUntil(page, verification);
+  await page.keyboard.press('r');
+  await expect(verification).toHaveValue('verified');
+}
+
+test('filtering keeps focus on the same mission when a re-render leaves it visible', async ({ page }) => {
+  const { cards, headings, verification } = await openSearch(page, keyboardMissions());
+  await selectVerifiedByKeyboard(page, verification);
+  await expect(cards).toHaveCount(3);
+  const staying = page.getByRole('link', { name: 'View task on GitHub: Keyboard stays visible mission' });
+  await tabUntil(page, staying);
+  await expectVisibleFocus(staying);
+  await page.clock.runFor(12 * 60 * 60 * 1000 + 1000);
+  await expect(headings).toHaveText(['Keyboard stays visible mission', 'Keyboard also stays mission']);
+  await expect(page.locator('#result-count')).toContainText('2 missions match · showing 2');
+  await expectVisibleFocus(staying);
+});
+
+test('focus moves to the result count when filtering removes the focused mission', async ({ page }) => {
+  const { cards, headings, verification } = await openSearch(page, keyboardMissions());
+  await selectVerifiedByKeyboard(page, verification);
+  await expect(cards).toHaveCount(3);
+  const expiring = page.getByRole('link', { name: 'View task on GitHub: Keyboard expires first mission' });
+  await tabUntil(page, expiring);
+  await expectVisibleFocus(expiring);
+  const results = page.locator('#result-count');
+  await expect(results).toHaveRole('status');
+  await expect(results).toHaveAttribute('aria-live', 'polite');
+  await page.clock.runFor(12 * 60 * 60 * 1000 + 1000);
+  await expect(headings).toHaveText(['Keyboard stays visible mission', 'Keyboard also stays mission']);
+  await expect(results).toHaveText('2 missions match · showing 2');
+  await expect(results).toHaveAttribute('tabindex', '-1');
+  await expect(results).toBeFocused();
+  const staying = page.getByRole('link', { name: 'View task on GitHub: Keyboard stays visible mission' });
+  await page.keyboard.press('Tab');
+  await expect(staying).toBeFocused();
+});
+
 test('a first-time non-coder can find a task and understand comment submission',async({page},testInfo)=>{
  await page.goto('/');
  await expect(page.getByText('No coding experience required to contribute.',{exact:true})).toBeVisible();
