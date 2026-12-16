@@ -1,3 +1,8 @@
 # Maintainership review; add code owners only with their consent.
-* @gsel001 @Elizabethjulie
+* @gsel001 @Elizabethjulie @SerinaUdas09
+
+# Documentation
 *.md @gsel001 @Elizabethjulie @malcommathela
+
+# Only organization owners review changes to this file.
+/.github/CODEOWNERS @gsel001 @Elizabethjulie
