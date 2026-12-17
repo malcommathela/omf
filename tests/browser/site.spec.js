@@ -387,11 +387,61 @@ test('developer can locate source, checks and the independent-review gate',async
  await expect(path).toContainText(/staff acceptance and actual use are separate/i);
 });
 
+async function expectSelectOptionsFit(page) {
+  const fits = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    document.body.appendChild(probe);
+    const result = [...document.querySelectorAll('#filters select')].map(select => {
+      probe.style.font = getComputedStyle(select).font;
+      let widestWidth = 0;
+      for (const option of select.options) {
+        probe.textContent = option.textContent;
+        widestWidth = Math.max(widestWidth, probe.getBoundingClientRect().width);
+      }
+      return widestWidth <= select.clientWidth - 50;
+    });
+    probe.remove();
+    return result;
+  });
+  expect(fits).toEqual([true, true, true, true, true, true]);
+}
+
+async function expectNavWithinViewport(page) {
+  const within = await page.evaluate(() => [...document.querySelectorAll('.header nav a')].every(link => {
+    const rect = link.getBoundingClientRect();
+    return rect.left >= 0 && rect.right <= innerWidth;
+  }));
+  expect(within).toBe(true);
+}
+
 test('320px reflow keeps contribution instructions and filters usable',async({page})=>{
  await page.setViewportSize({width:320,height:800});await page.goto('/');
  await expect(page.locator('.mission-card')).toHaveCount(6);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await expectNavWithinViewport(page);
+ await expectSelectOptionsFit(page);
+ expect(await page.evaluate(() => getComputedStyle(document.querySelector('#filters')).gridTemplateColumns.split(' ').length)).toBe(1);
  await page.getByLabel('Your skill').selectOption('Writing');
  await expect(page.locator('.mission-card')).toHaveCount(5);
  await page.getByRole('button',{name:'Clear filters'}).click();await expect(page.locator('.mission-card')).toHaveCount(6);
+ await page.getByLabel('Verification',{exact:true}).selectOption('verified');
+ await expectSelectOptionsFit(page);
+ await expect(page.locator('.mission-card').first()).toBeVisible();
+ await page.getByRole('button',{name:'Clear filters'}).click();await expect(page.locator('.mission-card')).toHaveCount(6);
+});
+
+test('800px width reached at 200% zoom keeps filter values readable',async({page})=>{
+ await page.setViewportSize({width:800,height:900});await page.goto('/');
+ await expect(page.locator('.mission-card')).toHaveCount(6);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await expectNavWithinViewport(page);
+ await expectSelectOptionsFit(page);
+ expect(await page.evaluate(() => getComputedStyle(document.querySelector('#filters')).gridTemplateColumns.split(' ').length)).toBe(3);
+ await page.getByLabel('Your skill').selectOption('Translation');
+ await expect(page.locator('.mission-card')).toHaveCount(4);
+ await page.getByRole('button',{name:'Clear filters'}).click();await expect(page.locator('.mission-card')).toHaveCount(6);
+ await page.setViewportSize({width:640,height:900});await page.reload();
+ await expect(page.locator('.mission-card')).toHaveCount(6);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await expectSelectOptionsFit(page);
 });

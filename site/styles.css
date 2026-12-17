@@ -99,6 +99,11 @@ select { padding-right: 20px; }
   .text-link { margin-left: 0; }
   .section-top { align-items: flex-start; flex-direction: column; gap: 0; }
 }
+@media (max-width: 1150px) {
+  #filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .search-field { grid-column: span 2; }
+  .clear { grid-column: 3; }
+}
 @media (max-width: 650px) {
   .wrap { width: calc(100% - 36px); }
   .header nav { column-gap: 18px; }
@@ -115,4 +120,7 @@ select { padding-right: 20px; }
   #filters > div:nth-child(7), .clear { grid-column: auto; }
   .organizations { gap: 28px; padding-block: 28px; }
   .record-counts dt { font-size: 14px; }
+}
+@media (max-width: 480px) {
+  #filters { grid-template-columns: 1fr; }
 }
